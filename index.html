@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ML Model Selection & Evaluation Simulator | AI Assignment-2</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273549;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-dark: #0284c7;
+    --success: #22c55e;
+    --success-bg: rgba(34, 197, 94, 0.14);
+    --danger: #ef4444;
+    --danger-bg: rgba(239, 68, 68, 0.14);
+    --warning: #f59e0b;
+    --warning-bg: rgba(245, 158, 11, 0.14);
+    --purple: #a855f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: 3rem;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand h1 { font-size: 1.25rem; color: var(--primary); font-weight: 700; }
+  .brand p { font-size: 0.8rem; color: var(--muted); }
+  .scoreboard {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    background: var(--surface-2);
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .score-item { text-align: center; }
+  .score-item span { display: block; font-size: 0.7rem; color: var(--muted); text-transform: uppercase; }
+  .score-item strong { font-size: 1.1rem; color: var(--primary); }
+
+  .nav-tabs {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem 0;
+    max-width: 1320px;
+    margin: 0 auto;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 0.6rem 1.1rem;
+    border-radius: 8px 8px 0 0;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    background: var(--surface-2);
+    color: var(--primary);
+    border-bottom-color: var(--surface-2);
+  }
+
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem;
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Navigation Controls */
+  .case-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  button {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.9rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.85rem;
+    transition: all 0.15s;
+  }
+  button:hover { border-color: var(--primary); color: var(--primary); }
+  button.primary { background: var(--primary-dark); border-color: var(--primary); color: #fff; }
+  button.primary:hover { background: var(--primary); color: #0f172a; }
+  button.warning { background: #b45309; border-color: var(--warning); color: #fff; }
+  button.success { background: #15803d; border-color: var(--success); color: #fff; }
+
+  select {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    max-width: 340px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 1.25rem;
+  }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Case Story & Profile */
+  .badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.15);
+    color: var(--primary);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .badge.ee { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
+  .story-box {
+    background: var(--surface-2);
+    padding: 1rem;
+    border-radius: 8px;
+    border-left: 4px solid var(--primary);
+    margin: 0.75rem 0 1rem;
+    font-size: 0.95rem;
+  }
+  .profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 0.65rem;
+  }
+  .profile-item {
+    background: var(--bg);
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .profile-item label {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .profile-item span { font-weight: 700; font-size: 0.88rem; color: var(--text); }
+
+  /* Visual Panel */
+  .pipeline-svg { width: 100%; height: auto; margin-bottom: 0.75rem; }
+  .scatter-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem;
+    text-align: center;
+  }
+
+  /* Stage 1 Algorithm Cards */
+  .algo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 0.75rem;
+    margin: 0.75rem 0 1rem;
+  }
+  .algo-card {
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 0.85rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .algo-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .algo-card.selected { border-color: var(--primary); background: rgba(56, 189, 248, 0.1); }
+  .algo-card h4 { color: var(--primary); margin-bottom: 0.35rem; font-size: 0.95rem; }
+  .algo-card ul { list-style: none; font-size: 0.78rem; color: var(--muted); }
+  .algo-card ul li::before { content: "• "; color: var(--primary); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0.75rem 0;
+    font-size: 0.86rem;
+  }
+  th, td {
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  th { background: var(--surface-2); color: var(--primary); }
+  .pass { color: var(--success); font-weight: 700; }
+  .fail { color: var(--danger); font-weight: 700; }
+
+  .verdict-banner {
+    padding: 0.9rem 1rem;
+    border-radius: 8px;
+    margin: 0.75rem 0;
+    font-weight: 700;
+    font-size: 1rem;
+  }
+  .verdict-banner.right { background: var(--success-bg); border: 1px solid var(--success); color: var(--success); }
+  .verdict-banner.wrong { background: var(--danger-bg); border: 1px solid var(--danger); color: var(--danger); }
+  .expert-box {
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    padding: 0.9rem;
+    margin-top: 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  /* Stage 2 Metrics & Confusion Matrix */
+  .metrics-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 0.65rem;
+    margin: 0.75rem 0;
+  }
+  .metric-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.65rem;
+    text-align: center;
+  }
+  .metric-card label { font-size: 0.72rem; color: var(--muted); display: block; }
+  .metric-card strong { font-size: 1.15rem; color: var(--primary); }
+  .cm-table { max-width: 420px; text-align: center; }
+  .cm-table th, .cm-table td { text-align: center; }
+
+  .diagnosis-controls {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0;
+  }
+  .control-group label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.3rem; font-weight: 600; }
+  .control-group select { width: 100%; max-width: 100%; }
+
+  .formula-box {
+    background: var(--bg);
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    border-left: 3px solid var(--warning);
+    font-family: Consolas, monospace;
+    font-size: 0.85rem;
+    margin: 0.5rem 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>ML Model Selection & Evaluation Simulator</h1>
+    <p>Department of Electrical Engineering — The Superior University Lahore | Fall 2026 (AI Assignment-2)</p>
+  </div>
+  <div class="scoreboard">
+    <div class="score-item"><span>Completed</span><strong id="scoreCompleted">0 / 32</strong></div>
+    <div class="score-item"><span>Stage 1 Pts</span><strong id="scoreS1">0</strong></div>
+    <div class="score-item"><span>Stage 2 Pts</span><strong id="scoreS2">0</strong></div>
+    <div class="score-item"><span>Accuracy</span><strong id="scorePct">0%</strong></div>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab-btn active" onclick="switchTab('simTab', this)">1. Interactive Simulator (Stages 1 & 2)</button>
+  <button class="tab-btn" onclick="switchTab('bankTab', this)">2. Case-Study Bank (32 Cases)</button>
+  <button class="tab-btn" onclick="switchTab('rulesTab', this)">3. Checking Rules & Algorithm Matrix</button>
+  <button class="tab-btn" onclick="switchTab('verifyTab', this)">4. Hand-Calculation Verification</button>
+</div>
+
+<div class="container">
+  <!-- TAB 1: SIMULATOR -->
+  <div id="simTab" class="tab-content active">
+    <div class="card">
+      <div class="case-nav">
+        <button onclick="prevCase()">◀ Previous</button>
+        <button onclick="nextCase()">Next ▶</button>
+        <button onclick="randomCase()">🎲 Random Case</button>
+        <select id="domainFilter" onchange="filterCases()">
+          <option value="ALL">All Domains (32 Cases)</option>
+          <option value="EE">Electrical Engineering & Smart Systems (12 Cases)</option>
+          <option value="GEN">General Industry & Healthcare (20 Cases)</option>
+        </select>
+        <select id="caseSelector" onchange="selectCaseById(this.value)"></select>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <div class="card-title">
+            <span id="caseHeaderTitle">Case #1</span>
+            <div>
+              <span class="badge ee" id="caseDomainBadge">Electrical Engineering</span>
+              <span class="badge" id="caseTaskBadge">Classification</span>
+            </div>
+          </div>
+          <div class="story-box" id="caseStory"></div>
+          <div class="profile-grid" id="caseProfileGrid"></div>
+        </div>
+
+        <div>
+          <div class="card-title"><span>Visual Pipeline & Data Geometry Panel</span></div>
+          <!-- Pipeline SVG -->
+          <svg class="pipeline-svg" viewBox="0 0 520 95">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+              </marker>
+            </defs>
+            <g id="pipe-data">
+              <rect x="8" y="20" width="108" height="52" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+              <text x="62" y="42" fill="#f1f5f9" font-size="11" font-weight="bold" text-anchor="middle">1. Data Profile</text>
+              <text x="62" y="58" fill="#94a3b8" font-size="9" text-anchor="middle" id="svgRecords">N = 5,000</text>
+            </g>
+            <line x1="116" y1="46" x2="136" y2="46" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+            <g id="pipe-prep">
+              <rect x="140" y="20" width="108" height="52" rx="8" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+              <text x="194" y="42" fill="#f1f5f9" font-size="11" font-weight="bold" text-anchor="middle">2. Preprocessing</text>
+              <text x="194" y="58" fill="#94a3b8" font-size="9" text-anchor="middle" id="svgPrep">Scale / Encode</text>
+            </g>
+            <line x1="248" y1="46" x2="268" y2="46" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+            <g id="pipe-model">
+              <rect x="272" y="20" width="108" height="52" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+              <text x="326" y="42" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">3. Stage 1: Model</text>
+              <text x="326" y="58" fill="#f1f5f9" font-size="9" text-anchor="middle" id="svgStage1State">Active Selection</text>
+            </g>
+            <line x1="380" y1="46" x2="400" y2="46" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrow)"/>
+            <g id="pipe-eval">
+              <rect x="404" y="20" width="108" height="52" rx="8" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+              <text x="458" y="42" fill="#f1f5f9" font-size="11" font-weight="bold" text-anchor="middle">4. Stage 2: Eval</text>
+              <text x="458" y="58" fill="#94a3b8" font-size="9" text-anchor="middle" id="svgStage2State">Pending Inject</text>
+            </g>
+          </svg>
+
+          <div class="scatter-box">
+            <svg id="sampleScatterSvg" width="100%" height="175" viewBox="0 0 420 175"></svg>
+            <div style="font-size:0.75rem; color:var(--muted); margin-top:0.25rem;" id="scatterCaption">Simulated feature boundary preview</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STAGE 1: MODEL SELECTION -->
+    <div class="card">
+      <div class="card-title">
+        <span>Stage 1: Task Type & Algorithm Selection Module</span>
+        <span style="font-size:0.8rem; color:var(--muted);">Evaluated across 7 domain & data constraints</span>
+      </div>
+
+      <div style="margin-bottom:0.85rem;">
+        <label style="font-weight:700; font-size:0.88rem; margin-right:0.75rem;">Step 1 — Select Task Type:</label>
+        <button id="btnTaskClass" onclick="selectTaskType('Classification')">Classification</button>
+        <button id="btnTaskReg" onclick="selectTaskType('Regression')">Regression</button>
+      </div>
+
+      <label style="font-weight:700; font-size:0.88rem;">Step 2 — Choose Most Suitable Algorithm:</label>
+      <div class="algo-grid" id="algoCardsContainer"></div>
+
+      <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <button class="primary" onclick="evaluateStage1()">Check Model Selection</button>
+        <button onclick="showExpertAnswer()">Show Expert Answer</button>
+      </div>
+
+      <div id="stage1Output"></div>
+    </div>
+
+    <!-- STAGE 2: EVALUATION & DIAGNOSIS -->
+    <div class="card">
+      <div class="card-title">
+        <span>Stage 2: Training Result Evaluation & Problem Diagnosis Module</span>
+        <button class="warning" onclick="injectTrainingResult()">⚡ Inject Training Result</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted);">Click <strong>Inject Training Result</strong> to inspect simulated training vs. testing metrics computed directly from raw confusion matrices or error sums, then diagnose the hidden ML issue.</p>
+
+      <div id="stage2InjectedArea" style="display:none; margin-top:1rem;">
+        <div id="computedMetricsPanel"></div>
+
+        <div class="diagnosis-controls">
+          <div class="control-group">
+            <label>Step 1 — Classify the Detected Problem:</label>
+            <select id="diagProblemSelect">
+              <option value="">-- Select Problem Type --</option>
+              <option value="Underfitting (High Bias)">Underfitting (High Bias)</option>
+              <option value="Overfitting (High Variance)">Overfitting (High Variance)</option>
+              <option value="Class Imbalance">Class Imbalance (High Accuracy, Low Recall)</option>
+              <option value="Unscaled Features">Unscaled Features (Distance/Margin Distortion)</option>
+              <option value="Data Leakage">Data Leakage (Target Info Leaked into Features)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Step 2 — Select Recommended Fix:</label>
+            <select id="diagFixSelect">
+              <option value="">-- Select Engineering Fix --</option>
+              <option value="Increase model complexity, add non-linear/polynomial features, reduce regularization">Increase model complexity, add polynomial/non-linear features, reduce regularization</option>
+              <option value="Prune tree / limit max_depth, increase regularization, gather more training data">Prune tree / limit max_depth, increase regularization, or add training data</option>
+              <option value="Use SMOTE/class weights, tune decision threshold, optimize F1/Recall instead of Accuracy">Apply class weights / SMOTE, tune decision threshold, optimize Recall/F1</option>
+              <option value="Apply StandardScaler or MinMaxScaler inside a pipeline fit only on training data">Apply StandardScaler / MinMaxScaler (fit on train set only)</option>
+              <option value="Remove post-event/target-derived features and split data strictly before preprocessing">Remove leaky post-event features & fit preprocessing strictly on train split</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label>Step 3 — Select Primary Evaluation Metric for Case:</label>
+            <select id="diagMetricSelect">
+              <option value="">-- Select Primary Metric --</option>
+              <option value="Recall & F1-Score">Recall & F1-Score (Critical Minority Detection)</option>
+              <option value="Precision & F1-Score">Precision & F1-Score (Minimize False Alarms)</option>
+              <option value="Balanced Accuracy / F1-Score">Balanced Accuracy / F1-Score</option>
+              <option value="RMSE & R²">RMSE & R² (Penalize Large Continuous Errors)</option>
+              <option value="MAE & R²">MAE & R² (Robust Continuous Error Tracking)</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="success" onclick="evaluateStage2()">Submit Diagnosis & Fix</button>
+        <div id="stage2Feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CASE BANK OVERVIEW -->
+  <div id="bankTab" class="tab-content">
+    <div class="card">
+      <div class="card-title">
+        <span>Complete Case-Study Bank (32 Practical Scenarios)</span>
+        <span class="badge" id="bankDistributionBadge">Balanced Across All 6 Algorithms</span>
+      </div>
+      <p style="font-size:0.86rem; color:var(--muted); margin-bottom:0.75rem;">Includes 12 Electrical Engineering & Smart Grid/IoT cases plus 20 general industry cases spanning Classification and Regression. Click any row to load that case into the simulator.</p>
+      <div style="overflow-x:auto;">
+        <table id="caseBankTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title & Domain</th>
+              <th>Task</th>
+              <th>Records / Feats</th>
+              <th>Feature Types</th>
+              <th>Balance / Linearity</th>
+              <th>Interpretability / Latency</th>
+              <th>Optimal Algorithm</th>
+              <th>Stage 2 Problem</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: CHECKING RULES & MATRIX -->
+  <div id="rulesTab" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span>Explicit Rule-Checking Engine Architecture (7 Suitability Aspects)</span></div>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:0.75rem;">Every user selection in Stage 1 is evaluated deterministically against seven analytical constraints derived from algorithm theory:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Aspect</th>
+            <th>Case Condition</th>
+            <th>Rule Logic & Pass/Fail Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1. Task Type</strong></td>
+            <td>Classification vs. Regression</td>
+            <td><strong>Linear Regression</strong> passes only on Regression; <strong>Naive Bayes, Decision Tree, Random Forest, KNN, SVM</strong> pass on Classification (and tree/distance regressors only when configured for classification here as categorical/discrete classifiers).</td>
+          </tr>
+          <tr>
+            <td><strong>2. Data Size</strong></td>
+            <td>Small (&lt;2k), Medium (2k–50k), Large (&gt;50k)</td>
+            <td><strong>KNN</strong> fails on Large datasets due to $O(N \cdot d)$ lazy distance computation at inference; <strong>SVM (RBF)</strong> fails on Large datasets due to $O(N^2	ext{--}N^3)$ kernel matrix training cost.</td>
+          </tr>
+          <tr>
+            <td><strong>3. Feature Type</strong></td>
+            <td>Numeric, Categorical, High-Dim Text/TF-IDF, Mixed</td>
+            <td><strong>Naive Bayes</strong> excels on High-Dim Text/Categorical counts; <strong>KNN & SVM</strong> fail on raw unencoded Categorical/Text features where Euclidean distances distort; <strong>Decision Tree / Random Forest</strong> handle Mixed numeric + categorical splits natively.</td>
+          </tr>
+          <tr>
+            <td><strong>4. Linearity</strong></td>
+            <td>Linear vs. Non-Linear</td>
+            <td><strong>Linear Regression</strong> fails strongly Non-Linear relationships (high structural bias); <strong>Decision Tree, Random Forest, KNN, and RBF SVM</strong> capture complex non-linear decision surfaces.</td>
+          </tr>
+          <tr>
+            <td><strong>5. Interpretability</strong></td>
+            <td>High (White-box audit required) vs. Low/Medium</td>
+            <td>When High interpretability is required (e.g., medical diagnosis, grid protection relay rules, credit compliance), <strong>Random Forest, SVM, and KNN</strong> fail because black-box ensembles/kernels cannot provide a simple auditable rule path, whereas <strong>Linear Regression & Decision Tree</strong> pass.</td>
+          </tr>
+          <tr>
+            <td><strong>6. Prediction Speed</strong></td>
+            <td>Strict Real-Time (&lt;5 ms) vs. Standard/Batch</td>
+            <td><strong>KNN</strong> fails strict real-time latency limits because it scans stored training samples per query; <strong>Linear Regression, Naive Bayes, and shallow Decision Trees</strong> execute in microseconds ($O(d)$ or $O(	ext{depth})$).</td>
+          </tr>
+          <tr>
+            <td><strong>7. Noise & Imbalance</strong></td>
+            <td>High Sensor Noise / Severe Imbalance vs. Clean/Balanced</td>
+            <td>Single <strong>Decision Trees</strong> overfit heavily under high sensor noise (high variance); <strong>KNN</strong> degrades when noisy features corrupt neighborhood distances; <strong>Random Forest</strong> reduces variance via bagging.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 4: HAND CALCULATION VERIFICATION -->
+  <div id="verifyTab" class="tab-content">
+    <div class="card">
+      <div class="card-title"><span>Numerical Evaluation Formulas & Hand-Calculation Verification</span></div>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:0.75rem;">The simulator never hard-codes performance metrics. All Stage 2 numbers are dynamically calculated in JavaScript from raw confusion matrix counts or regression error sums:</p>
+
+      <div class="grid-2">
+        <div>
+          <h4 style="color:var(--primary); margin-bottom:0.4rem;">Classification Equations (From Confusion Matrix)</h4>
+          <div class="formula-box">
+            Accuracy = (TP + TN) / (TP + TN + FP + FN)<br/>
+            Precision = TP / (TP + FP)<br/>
+            Recall = TP / (TP + FN)<br/>
+            F1-Score = 2 × (Precision × Recall) / (Precision + Recall)<br/>
+            Generalization Gap = Train_Score − Test_Score
+          </div>
+          <h4 style="color:var(--primary); margin:0.8rem 0 0.4rem;">Regression Equations (From Error Sums)</h4>
+          <div class="formula-box">
+            MAE = (1 / N) × Σ |yᵢ − ŷᵢ|<br/>
+            RMSE = √[ (1 / N) × Σ (yᵢ − ŷᵢ)² ]<br/>
+            R² = 1 − (SS_res / SS_tot)<br/>
+            Generalization Gap = Train_R² − Test_R²
+          </div>
+        </div>
+
+        <div>
+          <h4 style="color:var(--primary); margin-bottom:0.4rem;">Worked Hand-Calculation Proof (Case #1 & Case #3)</h4>
+          <div class="story-box" style="margin-top:0;">
+            <strong>Example A — Case #1 (Substation Transformer Fault Detection — Imbalanced):</strong><br/>
+            Raw Test Matrix: <code>TP = 18, FN = 42, FP = 10, TN = 930</code> (Total N = 1,000)<br/>
+            • <strong>Accuracy</strong> = (18 + 930) / 1000 = 948 / 1000 = <strong>94.80%</strong><br/>
+            • <strong>Precision</strong> = 18 / (18 + 10) = 18 / 28 = <strong>64.29%</strong><br/>
+            • <strong>Recall</strong> = 18 / (18 + 42) = 18 / 60 = <strong>30.00%</strong><br/>
+            • <strong>F1-Score</strong> = 2 × (0.6429 × 0.3000) / (0.6429 + 0.3000) = <strong>40.91%</strong><br/>
+            <em>Diagnosis:</em> High accuracy (94.8%) masks severe minority fault failure (30.0% recall).<br/><br/>
+            <strong>Example B — Case #3 (Solar PV Output Forecasting — Underfitting):</strong><br/>
+            Raw Test Sums (N = 200): <code>Σ|e| = 1480 kW, Σe² = 15680 kW², SS_tot = 32000 kW²</code><br/>
+            • <strong>MAE</strong> = 1480 / 200 = <strong>7.40 kW</strong><br/>
+            • <strong>RMSE</strong> = √(15680 / 200) = √78.4 = <strong>8.85 kW</strong><br/>
+            • <strong>R²</strong> = 1 − (15680 / 32000) = 1 − 0.49 = <strong>0.510</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALGORITHMS = [
+  {
+    name: "Linear Regression",
+    task: "Regression",
+    props: ["Continuous numeric target", "Fast O(d) inference", "High white-box interpretability", "Fails strongly non-linear data"]
+  },
+  {
+    name: "Naive Bayes",
+    task: "Classification",
+    props: ["Fast probabilistic baseline", "Excels on text & sparse counts", "Scales to huge datasets", "Assumes feature independence"]
+  },
+  {
+    name: "Decision Tree",
+    task: "Classification",
+    props: ["Human-readable IF-THEN rules", "Handles mixed feature types", "Captures non-linear splits", "Prone to overfitting noisy data"]
+  },
+  {
+    name: "Random Forest",
+    task: "Classification",
+    props: ["Low-variance ensemble bagging", "Robust to sensor noise", "Handles non-linear tabular data", "Black-box (low interpretability)"]
+  },
+  {
+    name: "KNN",
+    task: "Classification",
+    props: ["Zero training phase (lazy)", "Smooth local non-linear boundaries", "Requires feature scaling", "Slow O(N) inference on big data"]
+  },
+  {
+    name: "SVM",
+    task: "Classification",
+    props: ["Max-margin kernel boundaries", "Strong in high-dim numeric space", "Requires feature scaling", "Slow O(N²) training on big data"]
+  }
+];
+
+// 32 Practical Case Studies (12 Electrical Engineering + 20 General)
+// Balanced optimal distribution:
+// Linear Regression: 6 cases | Naive Bayes: 5 cases | Decision Tree: 5 cases
+// Random Forest: 6 cases | KNN: 5 cases | SVM: 5 cases -> Total = 32
+const CASES = [
+  {
+    id: 1, domain: "EE", title: "Substation Transformer Incipient Fault Detection",
+    story: "A 132 kV grid substation monitors dissolved gas ratios (H2, CH4, C2H2) and oil temperature across 18,000 maintenance logs with high sensor noise to predict internal winding faults before catastrophic failure.",
+    task: "Classification", records: 18000, sizeCat: "Medium", features: 12, featureType: "Numeric",
+    balance: "Imbalanced (6% Fault)", isImbalanced: true, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (50 ms)", noise: "High",
+    bestAlgo: "Random Forest", acceptableAlgos: ["SVM"],
+    expertReason: "Random Forest handles non-linear gas-ratio interactions and resists noisy SCADA sensor readings across 18,000 records without requiring strict white-box rules.",
+    problemType: "Class Imbalance",
+    fix: "Use SMOTE/class weights, tune decision threshold, optimize F1/Recall instead of Accuracy",
+    bestMetric: "Recall & F1-Score",
+    stage2: { trainAcc: 98.4, cm: { tp: 18, fn: 42, fp: 10, tn: 930 }, explain: "Test Accuracy looks impressive at 94.8%, but Recall is only 30.0% because 42 out of 60 actual transformer faults were missed due to class imbalance." }
+  },
+  {
+    id: 2, domain: "EE", title: "Smart Meter Residential Load Forecasting (kW)",
+    story: "An electric utility estimates hourly household active power consumption (kW) from ambient temperature, hour-of-day, occupancy index, and HVAC setpoint across 25,000 clean linear billing intervals.",
+    task: "Regression", records: 25000, sizeCat: "Medium", features: 8, featureType: "Numeric",
+    balance: "N/A (Continuous)", isImbalanced: false, linearity: "Linear",
+    interpretability: "High", latency: "Strict (<5 ms)", noise: "Low",
+    bestAlgo: "Linear Regression", acceptableAlgos: [],
+    expertReason: "The target is continuous kW load with an approximately linear thermal-occupancy relationship, strict <5 ms inference, and tariff transparency requirements.",
+    problemType: "Data Leakage",
+    fix: "Remove post-event/target-derived features and split data strictly before preprocessing",
+    bestMetric: "RMSE & R²",
+    stage2: { trainR2: 0.996, reg: { n: 200, sumAbs: 96, sumSq: 72, ssTot: 32000 }, explain: "An R² of 0.998 with RMSE = 0.60 kW on real residential load is unrealistically high because 'hourly_bill_amount' (computed directly from kW) was accidentally left in the feature set." }
+  },
+  {
+    id: 3, domain: "EE", title: "Rooftop Solar PV Power Output Estimation",
+    story: "A microgrid controller predicts continuous solar panel output (kW) from irradiance, cell temperature, and tilt angle across 8,500 readings where irradiance-temperature saturation creates strong non-linearity.",
+    task: "Regression", records: 8500, sizeCat: "Medium", features: 6, featureType: "Numeric",
+    balance: "N/A (Continuous)", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "High", latency: "Strict (<5 ms)", noise: "Low",
+    bestAlgo: "Linear Regression", acceptableAlgos: [],
+    expertReason: "Among the six available models, Linear Regression is the dedicated continuous regression estimator (requiring polynomial/interaction feature expansion to capture PV thermal curves).",
+    problemType: "Underfitting (High Bias)",
+    fix: "Increase model complexity, add non-linear/polynomial features, reduce regularization",
+    bestMetric: "RMSE & R²",
+    stage2: { trainR2: 0.530, reg: { n: 200, sumAbs: 1480, sumSq: 15680, ssTot: 32000 }, explain: "Both Train R² (0.530) and Test R² (0.510, RMSE = 8.85 kW) are poor with almost zero gap—classic high bias caused by fitting a straight line to non-linear PV curves." }
+  },
+  {
+    id: 4, domain: "EE", title: "Microgrid Overcurrent Relay Trip Logic Verification",
+    story: "Protection engineers need an auditable fault-trip classifier on 3,200 relay test records (phase current, zero-sequence current, voltage sag, breaker status) where every trip rule must be inspected by auditors.",
+    task: "Classification", records: 3200, sizeCat: "Medium", features: 7, featureType: "Mixed",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "High", latency: "Strict (<5 ms)", noise: "Low",
+    bestAlgo: "Decision Tree", acceptableAlgos: [],
+    expertReason: "Decision Tree produces explicit IF-THEN threshold rules (e.g., I_phase > 420A AND V_sag < 0.7 pu) that satisfy strict protection auditability and sub-millisecond execution.",
+    problemType: "Overfitting (High Variance)",
+    fix: "Prune tree / limit max_depth, increase regularization, gather more training data",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 99.8, cm: { tp: 390, fn: 110, fp: 95, tn: 405 }, explain: "Training accuracy reached 99.8% while test accuracy dropped to 79.5% (20.3% generalization gap) because an unpruned deep tree memorized minor relay noise." }
+  },
+  {
+    id: 5, domain: "EE", title: "PCB Solder Joint Optical Defect Classifier",
+    story: "An automated optical inspection camera extracts 24 geometric and grayscale intensity features from 1,400 solder joints on a prototype PCB line to classify Good vs. Cold-Joint defects.",
+    task: "Classification", records: 1400, sizeCat: "Small", features: 24, featureType: "Numeric",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (40 ms)", noise: "Low",
+    bestAlgo: "SVM", acceptableAlgos: ["Random Forest", "KNN"],
+    expertReason: "SVM with an RBF kernel excels on small-to-medium, clean, 24-dimensional numeric feature spaces by maximizing the separation margin between good and cold solder joints.",
+    problemType: "Unscaled Features",
+    fix: "Apply StandardScaler or MinMaxScaler inside a pipeline fit only on training data",
+    bestMetric: "Precision & F1-Score",
+    stage2: { trainAcc: 64.0, cm: { tp: 110, fn: 90, fp: 85, tn: 115 }, explain: "Test accuracy stalled at 56.25% because pixel area (0–50,000) dominated normalized intensity (0–1) inside the RBF kernel distance calculation." }
+  },
+  {
+    id: 6, domain: "EE", title: "Wearable IMU Hand-Tremor Frequency Classification",
+    story: "An ESP32 + MPU6050 tremor suppression wristband classifies 950 short accelerometer/gyroscope spectral windows into Rest Tremor vs. Voluntary Motion using 9 normalized frequency-band features.",
+    task: "Classification", records: 950, sizeCat: "Small", features: 9, featureType: "Numeric",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (30 ms)", noise: "Low",
+    bestAlgo: "KNN", acceptableAlgos: ["SVM", "Random Forest"],
+    expertReason: "With only 950 compact numeric samples and smooth local clusters in spectral space, KNN accurately matches incoming motion windows to nearest labeled tremor profiles.",
+    problemType: "Unscaled Features",
+    fix: "Apply StandardScaler or MinMaxScaler inside a pipeline fit only on training data",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 68.5, cm: { tp: 92, fn: 58, fp: 62, tn: 88 }, explain: "Euclidean distance in KNN was completely skewed because FFT peak power (0–10,000) drowned out gyroscope variance (0–0.5), dropping test accuracy to 60.0%." }
+  },
+  {
+    id: 7, domain: "EE", title: "SCADA Alarm Log Triage & Root-Cause Routing",
+    story: "A regional grid control center receives 65,000 text alarm messages per month and needs instant routing into 4 maintenance queues using bag-of-words/TF-IDF token counts.",
+    task: "Classification", records: 65000, sizeCat: "Large", features: 4500, featureType: "Text",
+    balance: "Balanced", isImbalanced: false, linearity: "Linear",
+    interpretability: "Medium", latency: "Strict (<5 ms)", noise: "Medium",
+    bestAlgo: "Naive Bayes", acceptableAlgos: [],
+    expertReason: "Multinomial Naive Bayes processes 4,500 sparse TF-IDF text features across 65,000 records in milliseconds, whereas KNN and RBF SVM fail on large high-dimensional text data.",
+    problemType: "Overfitting (High Variance)",
+    fix: "Prune tree / limit max_depth, increase regularization, gather more training data",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 99.1, cm: { tp: 410, fn: 90, fp: 80, tn: 420 }, explain: "With Laplace smoothing alpha=0.0001, rare operator typos were memorized (99.1% train vs. 83.0% test accuracy); increasing smoothing resolves the variance gap." }
+  },
+  {
+    id: 8, domain: "EE", title: "EV Lithium-Ion Battery State-of-Health (SoH) Regression",
+    story: "A battery management system estimates remaining capacity percentage (SoH) from internal resistance, charge-cycle count, and peak cell temperature across 14,000 aging test cycles.",
+    task: "Regression", records: 14000, sizeCat: "Medium", features: 7, featureType: "Numeric",
+    balance: "N/A (Continuous)", isImbalanced: false, linearity: "Linear",
+    interpretability: "High", latency: "Strict (<5 ms)", noise: "Low",
+    bestAlgo: "Linear Regression", acceptableAlgos: [],
+    expertReason: "Capacity fade against internal resistance and cycle count follows an interpretable linear degradation trend suitable for embedded microcontroller deployment.",
+    problemType: "Data Leakage",
+    fix: "Remove post-event/target-derived features and split data strictly before preprocessing",
+    bestMetric: "RMSE & R²",
+    stage2: { trainR2: 0.999, reg: { n: 200, sumAbs: 40, sumSq: 12.5, ssTot: 18000 }, explain: "Test R² = 0.9993 (RMSE = 0.25%) occurred because 'measured_amp_hour_capacity'—which defines SoH directly—was included as an input feature." }
+  },
+  {
+    id: 9, domain: "EE", title: "Three-Phase Induction Motor Bearing Fault Diagnosis",
+    story: "Vibration accelerometers on 22,000 motor test runs capture 18 noisy time-frequency kurtosis and harmonic features to detect inner-race, outer-race, or healthy bearing states.",
+    task: "Classification", records: 22000, sizeCat: "Medium", features: 18, featureType: "Numeric",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (35 ms)", noise: "High",
+    bestAlgo: "Random Forest", acceptableAlgos: ["SVM"],
+    expertReason: "Random Forest aggregates decorrelated trees to suppress heavy mechanical vibration noise across 22,000 non-linear harmonic samples.",
+    problemType: "Overfitting (High Variance)",
+    fix: "Prune tree / limit max_depth, increase regularization, gather more training data",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 100.0, cm: { tp: 385, fn: 115, fp: 105, tn: 395 }, explain: "Unconstrained tree depth (max_depth=None, min_samples_leaf=1) memorized high-frequency vibration spikes (100% train vs. 78.0% test accuracy)." }
+  },
+  {
+    id: 10, domain: "EE", title: "RF Antenna Impedance Matching Network Selection",
+    story: "An RF design tool maps 1,100 Smith-chart load impedance points (R, X, frequency, substrate permittivity) to discrete matching topology classes with smooth local boundaries.",
+    task: "Classification", records: 1100, sizeCat: "Small", features: 5, featureType: "Numeric",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (25 ms)", noise: "Low",
+    bestAlgo: "KNN", acceptableAlgos: ["SVM", "Decision Tree"],
+    expertReason: "On a clean, low-dimensional (5 numeric features), small dataset (1,100 points), KNN directly interpolates local Smith-chart regions without parametric assumptions.",
+    problemType: "Unscaled Features",
+    fix: "Apply StandardScaler or MinMaxScaler inside a pipeline fit only on training data",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 62.0, cm: { tp: 88, fn: 62, fp: 68, tn: 82 }, explain: "Carrier frequency in Hz (2,400,000,000) completely overwhelmed substrate permittivity (2.2–10.2) in unscaled KNN distance calculations." }
+  },
+  {
+    id: 11, domain: "EE", title: "High-Voltage Insulator Contamination Flashover Risk",
+    story: "Field technicians inspect 4,800 insulator strings using mixed records (humidity, salt deposit density, shed material, visual pollution tier) and require clear maintenance rule thresholds.",
+    task: "Classification", records: 4800, sizeCat: "Medium", features: 9, featureType: "Mixed",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "High", latency: "Strict (<5 ms)", noise: "Low",
+    bestAlgo: "Decision Tree", acceptableAlgos: [],
+    expertReason: "Decision Tree handles mixed numeric/categorical field inspection attributes and yields transparent wash-trigger rules for utility crews.",
+    problemType: "Underfitting (High Bias)",
+    fix: "Increase model complexity, add non-linear/polynomial features, reduce regularization",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 66.5, cm: { tp: 310, fn: 190, fp: 160, tn: 340 }, explain: "Setting max_depth=1 created a single decision stump that underfit both training (66.5%) and testing (65.0%) sets." }
+  },
+  {
+    id: 12, domain: "EE", title: "Power Quality Voltage Sag & Harmonic Event Classifier",
+    story: "A power-quality analyzer captures 2,600 clean waveform events with 32 harmonic distortion coefficients to classify capacitor switching vs. motor starting events.",
+    task: "Classification", records: 2600, sizeCat: "Medium", features: 32, featureType: "Numeric",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (40 ms)", noise: "Low",
+    bestAlgo: "SVM", acceptableAlgos: ["Random Forest"],
+    expertReason: "SVM handles 32-dimensional clean numeric harmonic spectra effectively using RBF margins without overfitting.",
+    problemType: "Unscaled Features",
+    fix: "Apply StandardScaler or MinMaxScaler inside a pipeline fit only on training data",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 61.0, cm: { tp: 145, fn: 105, fp: 110, tn: 140 }, explain: "Fundamental 50 Hz voltage amplitude (230 V) dominated higher-order THD ratios (0.01–0.08), causing SVM margin collapse (57.0% test accuracy)." }
+  },
+
+  // 20 GENERAL PRACTICAL CASES
+  {
+    id: 13, domain: "GEN", title: "Hospital Emergency Sepsis Early Warning",
+    story: "An ICU monitors 42,000 patient-hour vitals and lab panels (lactate, WBC, heart rate, MAP) with frequent sensor artifacts to flag sepsis onset early.",
+    task: "Classification", records: 42000, sizeCat: "Medium", features: 22, featureType: "Numeric",
+    balance: "Imbalanced (5% Sepsis)", isImbalanced: true, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (50 ms)", noise: "High",
+    bestAlgo: "Random Forest", acceptableAlgos: [],
+    expertReason: "Random Forest handles 42,000 noisy multi-vital records robustly without the O(N²) training bottleneck of SVM or O(N) latency of KNN.",
+    problemType: "Class Imbalance",
+    fix: "Use SMOTE/class weights, tune decision threshold, optimize F1/Recall instead of Accuracy",
+    bestMetric: "Recall & F1-Score",
+    stage2: { trainAcc: 97.5, cm: { tp: 15, fn: 35, fp: 12, tn: 938 }, explain: "Test accuracy is 95.3%, yet 70% of true sepsis patients (35/50) were missed (Recall = 30.0%) due to extreme class imbalance." }
+  },
+  {
+    id: 14, domain: "GEN", title: "Commercial Warehouse Heating Energy Cost Prediction",
+    story: "A logistics operator forecasts monthly heating cost ($) from square footage, heating degree-days, insulation rating, and operating hours across 9,000 clean linear billing records.",
+    task: "Regression", records: 9000, sizeCat: "Medium", features: 6, featureType: "Numeric",
+    balance: "N/A (Continuous)", isImbalanced: false, linearity: "Linear",
+    interpretability: "High", latency: "Strict (<5 ms)", noise: "Low",
+    bestAlgo: "Linear Regression", acceptableAlgos: [],
+    expertReason: "Linear thermodynamic heat-loss relationships, continuous dollar target, and finance auditability make Linear Regression the exact fit.",
+    problemType: "Underfitting (High Bias)",
+    fix: "Increase model complexity, add non-linear/polynomial features, reduce regularization",
+    bestMetric: "MAE & R²",
+    stage2: { trainR2: 0.580, reg: { n: 200, sumAbs: 1120, sumSq: 9800, ssTot: 22000 }, explain: "Heavy L1 regularization zeroed out key degree-day features, leaving both Train R² (0.580) and Test R² (0.555, MAE = $5.60k) underfit." }
+  },
+  {
+    id: 15, domain: "GEN", title: "SMS Phishing & Spam Gateway Filter",
+    story: "A telecom carrier screens 120,000 incoming SMS messages per minute using 6,000 token frequency features to block phishing links in real time.",
+    task: "Classification", records: 120000, sizeCat: "Large", features: 6000, featureType: "Text",
+    balance: "Balanced", isImbalanced: false, linearity: "Linear",
+    interpretability: "Medium", latency: "Strict (<5 ms)", noise: "Medium",
+    bestAlgo: "Naive Bayes", acceptableAlgos: [],
+    expertReason: "Naive Bayes trains in linear time on 120,000 text messages with 6,000 word features and classifies incoming SMS in <1 ms.",
+    problemType: "Data Leakage",
+    fix: "Remove post-event/target-derived features and split data strictly before preprocessing",
+    bestMetric: "Precision & F1-Score",
+    stage2: { trainAcc: 99.9, cm: { tp: 498, fn: 2, fp: 1, tn: 499 }, explain: "TF-IDF vocabulary and 'blocked_by_carrier_flag' were computed across the entire dataset before train/test splitting, inflating test accuracy to 99.7%." }
+  },
+  {
+    id: 16, domain: "GEN", title: "Retail Bank Loan Approval Compliance Rules",
+    story: "A consumer bank evaluates 6,500 loan applications (income band, employment tier, DTI ratio, credit history) and is legally required to give applicants exact plain-English rejection rules.",
+    task: "Classification", records: 6500, sizeCat: "Medium", features: 11, featureType: "Mixed",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "High", latency: "Strict (<5 ms)", noise: "Low",
+    bestAlgo: "Decision Tree", acceptableAlgos: [],
+    expertReason: "Decision Tree natively splits mixed categorical/numeric credit features and outputs transparent auditable rules required by lending regulations.",
+    problemType: "Overfitting (High Variance)",
+    fix: "Prune tree / limit max_depth, increase regularization, gather more training data",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 99.5, cm: { tp: 375, fn: 125, fp: 115, tn: 385 }, explain: "Train accuracy is 99.5% vs. Test accuracy 76.0% because an unpruned tree created leaf nodes for single applicants." }
+  },
+  {
+    id: 17, domain: "GEN", title: "Breast Cancer Cell Nuclei Biopsy Classification",
+    story: "A pathology lab analyzes 690 fine-needle aspirate biopsy images summarized by 30 clean continuous geometric measurements (radius, texture, concavity, symmetry) to detect malignancy.",
+    task: "Classification", records: 690, sizeCat: "Small", features: 30, featureType: "Numeric",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (30 ms)", noise: "Low",
+    bestAlgo: "SVM", acceptableAlgos: ["Random Forest", "KNN"],
+    expertReason: "SVM with RBF kernel excels on small (N=690), clean, 30-dimensional continuous biomedical datasets where maximizing margin reduces false negatives.",
+    problemType: "Unscaled Features",
+    fix: "Apply StandardScaler or MinMaxScaler inside a pipeline fit only on training data",
+    bestMetric: "Recall & F1-Score",
+    stage2: { trainAcc: 65.0, cm: { tp: 55, fn: 45, fp: 35, tn: 65 }, explain: "Cell area (200–2500) dwarfed smoothness (0.05–0.16) without StandardScaler, dragging SVM test accuracy down to 60.0%." }
+  },
+  {
+    id: 18, domain: "GEN", title: "Boutique Wine Cultivar Chemical Fingerprinting",
+    story: "A food-quality lab classifies 480 wine samples into 3 regional cultivars using 13 clean chemical spectrometer concentrations (alcohol, malic acid, proline, flavonoids).",
+    task: "Classification", records: 480, sizeCat: "Small", features: 13, featureType: "Numeric",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (25 ms)", noise: "Low",
+    bestAlgo: "KNN", acceptableAlgos: ["SVM", "Random Forest"],
+    expertReason: "With 480 clean numeric samples, KNN forms tight local neighborhoods around chemical profiles with minimal tuning.",
+    problemType: "Unscaled Features",
+    fix: "Apply StandardScaler or MinMaxScaler inside a pipeline fit only on training data",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 71.0, cm: { tp: 48, fn: 27, fp: 24, tn: 51 }, explain: "Proline concentration (300–1600 mg/L) dominated nonflavanoid phenols (0.1–0.6), reducing unscaled KNN test accuracy to 66.0%." }
+  },
+  {
+    id: 19, domain: "GEN", title: "E-Commerce Product Review Sentiment Routing",
+    story: "A marketplace categorizes 85,000 customer product reviews into Positive vs. Negative sentiment using 5,000 unigram/bigram word counts for live seller dashboards.",
+    task: "Classification", records: 85000, sizeCat: "Large", features: 5000, featureType: "Text",
+    balance: "Balanced", isImbalanced: false, linearity: "Linear",
+    interpretability: "Medium", latency: "Strict (<5 ms)", noise: "Medium",
+    bestAlgo: "Naive Bayes", acceptableAlgos: [],
+    expertReason: "Naive Bayes handles 85,000 large-scale text documents with 5,000 sparse word features rapidly and accurately.",
+    problemType: "Underfitting (High Bias)",
+    fix: "Increase model complexity, add non-linear/polynomial features, reduce regularization",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 64.2, cm: { tp: 320, fn: 180, fp: 170, tn: 330 }, explain: "Over-aggressive vocabulary pruning kept only top 15 stop-words, resulting in 64.2% train and 65.0% test accuracy (high bias)." }
+  },
+  {
+    id: 20, domain: "GEN", title: "Agricultural Crop Yield Estimation (Tons/Hectare)",
+    story: "An agronomy team predicts wheat yield (tons/ha) from seasonal rainfall, nitrogen fertilizer kg/ha, soil organic carbon, and growing degree-days across 11,000 clean field plots.",
+    task: "Regression", records: 11000, sizeCat: "Medium", features: 7, featureType: "Numeric",
+    balance: "N/A (Continuous)", isImbalanced: false, linearity: "Linear",
+    interpretability: "High", latency: "Strict (<5 ms)", noise: "Low",
+    bestAlgo: "Linear Regression", acceptableAlgos: [],
+    expertReason: "Linear Regression provides transparent nutrient-yield coefficients and fast continuous yield estimation.",
+    problemType: "Underfitting (High Bias)",
+    fix: "Increase model complexity, add non-linear/polynomial features, reduce regularization",
+    bestMetric: "RMSE & R²",
+    stage2: { trainR2: 0.490, reg: { n: 200, sumAbs: 310, sumSq: 648, ssTot: 1200 }, explain: "Both Train R² (0.490) and Test R² (0.460, RMSE = 1.80 t/ha) are low because diminishing fertilizer returns require quadratic interaction terms." }
+  },
+  {
+    id: 21, domain: "GEN", title: "Telecom Customer Churn Prediction on Noisy Call Logs",
+    story: "A mobile operator analyzes 35,000 subscriber records with 20 noisy call-drop, billing-delay, and usage-trend features to identify customers likely to churn next month.",
+    task: "Classification", records: 35000, sizeCat: "Medium", features: 20, featureType: "Numeric",
+    balance: "Imbalanced (8% Churn)", isImbalanced: true, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (45 ms)", noise: "High",
+    bestAlgo: "Random Forest", acceptableAlgos: [],
+    expertReason: "Random Forest resists noisy billing/call-drop telemetry across 35,000 subscribers and captures non-linear usage drop-offs.",
+    problemType: "Class Imbalance",
+    fix: "Use SMOTE/class weights, tune decision threshold, optimize F1/Recall instead of Accuracy",
+    bestMetric: "Recall & F1-Score",
+    stage2: { trainAcc: 96.8, cm: { tp: 22, fn: 58, fp: 14, tn: 906 }, explain: "Overall accuracy is 92.8%, but Recall on churning subscribers is just 27.5% (22/80 caught) because the default 0.50 threshold favors the 92% retained majority." }
+  },
+  {
+    id: 22, domain: "GEN", title: "Triage Nurse Emergency Symptom Decision Protocol",
+    story: "A rural clinic uses a tablet decision aid trained on 2,400 triage records (fever band, chest pain flag, SpO2, age group) that must display exact step-by-step clinical rules.",
+    task: "Classification", records: 2400, sizeCat: "Medium", features: 8, featureType: "Mixed",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "High", latency: "Strict (<5 ms)", noise: "Low",
+    bestAlgo: "Decision Tree", acceptableAlgos: [],
+    expertReason: "Decision Tree handles mixed categorical symptoms and numeric vitals while presenting transparent clinical branching rules.",
+    problemType: "Overfitting (High Variance)",
+    fix: "Prune tree / limit max_depth, increase regularization, gather more training data",
+    bestMetric: "Recall & F1-Score",
+    stage2: { trainAcc: 99.2, cm: { tp: 370, fn: 130, fp: 110, tn: 390 }, explain: "A depth-18 tree memorized rare patient combinations (99.2% train vs. 76.0% test accuracy); pruning to depth 5 restores generalization." }
+  },
+  {
+    id: 23, domain: "GEN", title: "Handwritten Postal Digit Optical Recognition (8x8)",
+    story: "A mail sorting scanner classifies 1,800 normalized 64-pixel grayscale digit images (0–9) with smooth pixel-intensity variations and clean contrast.",
+    task: "Classification", records: 1800, sizeCat: "Small", features: 64, featureType: "Numeric",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (35 ms)", noise: "Low",
+    bestAlgo: "SVM", acceptableAlgos: ["KNN", "Random Forest"],
+    expertReason: "SVM with RBF kernel excels in 64-dimensional clean continuous image-feature spaces with 1,800 samples.",
+    problemType: "Overfitting (High Variance)",
+    fix: "Prune tree / limit max_depth, increase regularization, gather more training data",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 100.0, cm: { tp: 155, fn: 45, fp: 40, tn: 160 }, explain: "Setting RBF gamma=10 and C=1000 created tiny islands around every training digit (100% train vs. 78.75% test accuracy)." }
+  },
+  {
+    id: 24, domain: "GEN", title: "Botanical Iris & Seed Morphology Field Classifier",
+    story: "Field botanists classify 450 seed specimens using 6 clean caliper measurements (length, width, groove depth, asymmetry) on a lightweight offline tablet.",
+    task: "Classification", records: 450, sizeCat: "Small", features: 6, featureType: "Numeric",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (20 ms)", noise: "Low",
+    bestAlgo: "KNN", acceptableAlgos: ["Decision Tree", "SVM"],
+    expertReason: "Small (450 records), clean, 6-feature geometric data forms well-separated morphological clusters ideal for KNN.",
+    problemType: "Unscaled Features",
+    fix: "Apply StandardScaler or MinMaxScaler inside a pipeline fit only on training data",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 69.0, cm: { tp: 46, fn: 29, fp: 26, tn: 49 }, explain: "Seed weight in milligrams (15–45 mg) overpowered asymmetry ratio (0.1–0.9) before scaling, dropping test accuracy to 63.33%." }
+  },
+  {
+    id: 25, domain: "GEN", title: "Academic Helpdesk Ticket Auto-Department Router",
+    story: "A university IT desk routes 55,000 student support emails into Network, LMS, Accounts, or Hardware queues using 3,800 word-frequency features.",
+    task: "Classification", records: 55000, sizeCat: "Large", features: 3800, featureType: "Text",
+    balance: "Balanced", isImbalanced: false, linearity: "Linear",
+    interpretability: "Medium", latency: "Strict (<5 ms)", noise: "Medium",
+    bestAlgo: "Naive Bayes", acceptableAlgos: [],
+    expertReason: "Naive Bayes handles 55,000 text tickets and 3,800 sparse word features effortlessly while meeting strict real-time routing speed.",
+    problemType: "Data Leakage",
+    fix: "Remove post-event/target-derived features and split data strictly before preprocessing",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 99.8, cm: { tp: 496, fn: 4, fp: 3, tn: 497 }, explain: "Email headers contained 'assigned_engineer_id' appended after ticket resolution, leaking the exact target label (99.3% test accuracy)." }
+  },
+  {
+    id: 26, domain: "GEN", title: "Delivery Fleet Fuel Consumption Estimation (Liters)",
+    story: "A transport planner estimates trip diesel consumption (liters) from route distance, payload weight, average speed, and elevation gain across 16,000 clean GPS logs.",
+    task: "Regression", records: 16000, sizeCat: "Medium", features: 6, featureType: "Numeric",
+    balance: "N/A (Continuous)", isImbalanced: false, linearity: "Linear",
+    interpretability: "High", latency: "Strict (<5 ms)", noise: "Low",
+    bestAlgo: "Linear Regression", acceptableAlgos: [],
+    expertReason: "Fuel burn scales linearly with distance and payload mass, requiring fast continuous regression and clear per-km cost coefficients.",
+    problemType: "Data Leakage",
+    fix: "Remove post-event/target-derived features and split data strictly before preprocessing",
+    bestMetric: "MAE & R²",
+    stage2: { trainR2: 0.998, reg: { n: 200, sumAbs: 36, sumSq: 10.2, ssTot: 9500 }, explain: "Test R² = 0.9989 (RMSE = 0.23 L) occurred because 'fuel_card_charge_pkr' paid at trip completion was included among predictor columns." }
+  },
+  {
+    id: 27, domain: "GEN", title: "Steel Plate Surface Defect Multi-Sensor Classification",
+    story: "A rolling mill inspects 28,000 steel slabs with 27 noisy ultrasonic and laser-profilometer features to detect surface scratches vs. inclusions.",
+    task: "Classification", records: 28000, sizeCat: "Medium", features: 27, featureType: "Numeric",
+    balance: "Imbalanced (7% Defect)", isImbalanced: true, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (40 ms)", noise: "High",
+    bestAlgo: "Random Forest", acceptableAlgos: [],
+    expertReason: "Random Forest handles 28,000 noisy industrial sensor records with non-linear defect interactions without kernel scaling bottlenecks.",
+    problemType: "Class Imbalance",
+    fix: "Use SMOTE/class weights, tune decision threshold, optimize F1/Recall instead of Accuracy",
+    bestMetric: "Recall & F1-Score",
+    stage2: { trainAcc: 98.0, cm: { tp: 21, fn: 49, fp: 9, tn: 921 }, explain: "Test accuracy is 94.2%, but Recall is only 30.0% because 49 out of 70 defective steel slabs passed undetected." }
+  },
+  {
+    id: 28, domain: "GEN", title: "Software Bug Severity Triage from Issue Descriptions",
+    story: "An open-source engineering team classifies 70,000 bug reports into Critical vs. Minor using 4,200 TF-IDF text features at submission time.",
+    task: "Classification", records: 70000, sizeCat: "Large", features: 4200, featureType: "Text",
+    balance: "Balanced", isImbalanced: false, linearity: "Linear",
+    interpretability: "Medium", latency: "Strict (<5 ms)", noise: "Medium",
+    bestAlgo: "Naive Bayes", acceptableAlgos: [],
+    expertReason: "Naive Bayes scales linearly to 70,000 text records and 4,200 vocabulary dimensions with sub-millisecond prediction latency.",
+    problemType: "Underfitting (High Bias)",
+    fix: "Increase model complexity, add non-linear/polynomial features, reduce regularization",
+    bestMetric: "Recall & F1-Score",
+    stage2: { trainAcc: 63.0, cm: { tp: 315, fn: 185, fp: 175, tn: 325 }, explain: "Excessive smoothing (alpha=50) flattened word likelihood ratios, yielding 63.0% train and 64.0% test accuracy." }
+  },
+  {
+    id: 29, domain: "GEN", title: "Insurance Claim Fast-Track Audit Rule Engine",
+    story: "A health insurer evaluates 5,200 claims (hospital tier, procedure code group, claim amount, policy tenure) and must display exact audit rules to claims adjusters.",
+    task: "Classification", records: 5200, sizeCat: "Medium", features: 10, featureType: "Mixed",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "High", latency: "Strict (<5 ms)", noise: "Low",
+    bestAlgo: "Decision Tree", acceptableAlgos: [],
+    expertReason: "Decision Tree handles mixed categorical/numeric policy variables and provides clear, auditable decision paths.",
+    problemType: "Data Leakage",
+    fix: "Remove post-event/target-derived features and split data strictly before preprocessing",
+    bestMetric: "Precision & F1-Score",
+    stage2: { trainAcc: 99.7, cm: { tp: 495, fn: 5, fp: 4, tn: 496 }, explain: "Test accuracy reached 99.1% because 'special_investigator_assigned' (created after manual audit) was left in the feature table." }
+  },
+  {
+    id: 30, domain: "GEN", title: "Pharmaceutical Tablet Dissolution Rate Quality Check",
+    story: "A quality-control lab tests 1,250 tablet batches across 16 clean HPLC chemical and compression-force variables to classify Pass vs. Fail dissolution.",
+    task: "Classification", records: 1250, sizeCat: "Small", features: 16, featureType: "Numeric",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (30 ms)", noise: "Low",
+    bestAlgo: "SVM", acceptableAlgos: ["Random Forest", "KNN"],
+    expertReason: "SVM with an RBF kernel finds an optimal high-margin boundary in a clean, small (1,250 rows), 16-feature numeric space.",
+    problemType: "Unscaled Features",
+    fix: "Apply StandardScaler or MinMaxScaler inside a pipeline fit only on training data",
+    bestMetric: "Recall & F1-Score",
+    stage2: { trainAcc: 63.5, cm: { tp: 112, fn: 88, fp: 82, tn: 118 }, explain: "Compression force in Newtons (5,000–18,000 N) dominated moisture percentage (1.2–3.5%) due to missing feature scaling (57.5% test accuracy)." }
+  },
+  {
+    id: 31, domain: "GEN", title: "Acoustic Bird Species Call Identification (MFCC)",
+    story: "An ecology station classifies 780 clean field audio clips summarized by 14 normalized Mel-Frequency Cepstral Coefficients (MFCCs) into local bird species.",
+    task: "Classification", records: 780, sizeCat: "Small", features: 14, featureType: "Numeric",
+    balance: "Balanced", isImbalanced: false, linearity: "Non-Linear",
+    interpretability: "Low", latency: "Standard (25 ms)", noise: "Low",
+    bestAlgo: "KNN", acceptableAlgos: ["SVM", "Random Forest"],
+    expertReason: "On 780 compact numeric MFCC vectors, KNN leverages local acoustic similarity effectively with zero training overhead.",
+    problemType: "Overfitting (High Variance)",
+    fix: "Prune tree / limit max_depth, increase regularization, gather more training data",
+    bestMetric: "Balanced Accuracy / F1-Score",
+    stage2: { trainAcc: 100.0, cm: { tp: 88, fn: 32, fp: 30, tn: 90 }, explain: "Using k=1 nearest neighbor memorized individual background wind gusts (100% train vs. 74.17% test accuracy); increasing k to 7 smooths the boundary." }
+  },
+  {
+    id: 32, domain: "GEN", title: "Server Room Cooling Power Demand Prediction (kW)",
+    story: "A data center facilities team models continuous chiller power draw (kW) from IT rack load (kW), outdoor wet-bulb temperature, and airflow rate across 19,500 clean BMS logs.",
+    task: "Regression", records: 19500, sizeCat: "Medium", features: 5, featureType: "Numeric",
+    balance: "N/A (Continuous)", isImbalanced: false, linearity: "Linear",
+    interpretability: "High", latency: "Strict (<5 ms)", noise: "Low",
+    bestAlgo: "Linear Regression", acceptableAlgos: [],
+    expertReason: "Chiller thermal load tracks IT rack power and wet-bulb temperature linearly, requiring real-time continuous kW predictions and clear PUE coefficients.",
+    problemType: "Overfitting (High Variance)",
+    fix: "Prune tree / limit max_depth, increase regularization, gather more training data",
+    bestMetric: "RMSE & R²",
+    stage2: { trainR2: 0.985, reg: { n: 200, sumAbs: 740, sumSq: 4232, ssTot: 16000 }, explain: "Degree-9 polynomial feature expansion without Ridge regularization fit sensor jitter (Train R² = 0.985 vs. Test R² = 0.7355, RMSE = 4.60 kW)." }
+  }
+];
+
+let filteredCases = [...CASES];
+let currentIdx = 0;
+let selectedTask = null;
+let selectedAlgo = null;
+let s1Completed = new Set();
+let s2Completed = new Set();
+let s1Points = 0;
+let s2Points = 0;
+
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+
+function populateSelector() {
+  const sel = document.getElementById('caseSelector');
+  sel.innerHTML = '';
+  filteredCases.forEach((c, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx;
+    opt.textContent = `Case #${c.id} [${c.domain}]: ${c.title}`;
+    sel.appendChild(opt);
+  });
+  sel.value = currentIdx;
+}
+
+function filterCases() {
+  const dom = document.getElementById('domainFilter').value;
+  filteredCases = dom === 'ALL' ? [...CASES] : CASES.filter(c => c.domain === dom);
+  currentIdx = 0;
+  populateSelector();
+  renderCurrentCase();
+}
+
+function selectCaseById(idx) {
+  currentIdx = parseInt(idx, 10);
+  renderCurrentCase();
+}
+
+function prevCase() {
+  currentIdx = (currentIdx - 1 + filteredCases.length) % filteredCases.length;
+  renderCurrentCase();
+}
+
+function nextCase() {
+  currentIdx = (currentIdx + 1) % filteredCases.length;
+  renderCurrentCase();
+}
+
+function randomCase() {
+  currentIdx = Math.floor(Math.random() * filteredCases.length);
+  renderCurrentCase();
+}
+
+function renderAlgoCards() {
+  const container = document.getElementById('algoCardsContainer');
+  container.innerHTML = '';
+  ALGORITHMS.forEach(algo => {
+    const div = document.createElement('div');
+    div.className = 'algo-card' + (selectedAlgo === algo.name ? ' selected' : '');
+    div.onclick = () => {
+      selectedAlgo = algo.name;
+      renderAlgoCards();
+    };
+    div.innerHTML = `
+      <h4>${algo.name}</h4>
+      <ul>${algo.props.map(p => `<li>${p}</li>`).join('')}</ul>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function selectTaskType(t) {
+  selectedTask = t;
+  document.getElementById('btnTaskClass').className = t === 'Classification' ? 'primary' : '';
+  document.getElementById('btnTaskReg').className = t === 'Regression' ? 'primary' : '';
+}
+
+function renderSampleScatter(c) {
+  const svg = document.getElementById('sampleScatterSvg');
+  let shapes = `
+    <line x1="35" y1="150" x2="400" y2="150" stroke="#475569" stroke-width="1.5"/>
+    <line x1="35" y1="15" x2="35" y2="150" stroke="#475569" stroke-width="1.5"/>
+    <text x="215" y="168" fill="#94a3b8" font-size="10" text-anchor="middle">Feature X₁ (${c.featureType})</text>
+    <text x="14" y="85" fill="#94a3b8" font-size="10" text-anchor="middle" transform="rotate(-90 14 85)">${c.task === 'Regression' ? 'Target Y' : 'Feature X₂'}</text>
+  `;
+  // Deterministic pseudo-random points seeded by c.id
+  let seed = c.id * 97;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  if (c.task === 'Regression') {
+    for (let i = 0; i < 36; i++) {
+      const rx = rand();
+      const x = 45 + rx * 340;
+      const noise = (rand() - 0.5) * (c.noise === 'High' ? 35 : 14);
+      const y = c.linearity === 'Linear'
+        ? 140 - rx * 110 + noise
+        : 135 - Math.sin(rx * Math.PI) * 95 + noise;
+      shapes += `<circle cx="${x.toFixed(1)}" cy="${Math.max(20, Math.min(145, y)).toFixed(1)}" r="3.5" fill="#38bdf8" opacity="0.85"/>`;
+    }
+    if (c.linearity === 'Linear') {
+      shapes += `<line x1="45" y1="140" x2="385" y2="30" stroke="#22c55e" stroke-width="2" stroke-dasharray="5,4"/>`;
+    } else {
+      shapes += `<path d="M 45 135 Q 215 -10 385 135" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5,4"/>`;
+    }
+    document.getElementById('scatterCaption').textContent = `Continuous ${c.linearity} Target Trend (${c.noise} Noise)`;
+  } else {
+    const minorityCount = c.isImbalanced ? 5 : 18;
+    const majorityCount = c.isImbalanced ? 32 : 18;
+    for (let i = 0; i < majorityCount; i++) {
+      const rx = rand(), ry = rand();
+      const x = 45 + rx * 220;
+      const y = 35 + ry * 105;
+      shapes += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.8" fill="#38bdf8" opacity="0.85"/>`;
+    }
+    for (let i = 0; i < minorityCount; i++) {
+      const rx = rand(), ry = rand();
+      const x = c.linearity === 'Linear' ? 245 + rx * 135 : 165 + Math.cos(i) * 75 + rx * 45;
+      const y = c.linearity === 'Linear' ? 25 + ry * 105 : 75 + Math.sin(i) * 45 + ry * 25;
+      shapes += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="7" height="7" fill="#f59e0b" opacity="0.95"/>`;
+    }
+    if (c.linearity === 'Linear') {
+      shapes += `<line x1="255" y1="18" x2="255" y2="148" stroke="#22c55e" stroke-width="2" stroke-dasharray="5,4"/>`;
+    } else {
+      shapes += `<ellipse cx="215" cy="82" rx="75" ry="48" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="5,4"/>`;
+    }
+    document.getElementById('scatterCaption').textContent = `Class Geometry: ${c.balance} | ${c.linearity} Boundary`;
+  }
+  svg.innerHTML = shapes;
+}
+
+function renderCurrentCase() {
+  const c = filteredCases[currentIdx];
+  document.getElementById('caseSelector').value = currentIdx;
+  document.getElementById('caseHeaderTitle').textContent = `Case #${c.id}: ${c.title}`;
+  const domBadge = document.getElementById('caseDomainBadge');
+  domBadge.textContent = c.domain === 'EE' ? 'Electrical Engineering & Smart Systems' : 'General Industry & Healthcare';
+  domBadge.className = 'badge' + (c.domain === 'EE' ? ' ee' : '');
+  document.getElementById('caseTaskBadge').textContent = c.task;
+  document.getElementById('caseStory').textContent = c.story;
+
+  document.getElementById('svgRecords').textContent = `N = ${c.records.toLocaleString()}`;
+  document.getElementById('svgPrep').textContent = c.featureType === 'Text' ? 'TF-IDF Tokens' : 'Scale / Split';
+  document.getElementById('svgStage1State').textContent = 'Select Model';
+  document.getElementById('svgStage2State').textContent = 'Pending Inject';
+
+  const profileFields = [
+    ["Task Type", c.task],
+    ["Records (N)", `${c.records.toLocaleString()} (${c.sizeCat})`],
+    ["Features (d)", `${c.features} (${c.featureType})`],
+    ["Class Balance", c.balance],
+    ["Relationship", c.linearity],
+    ["Interpretability", c.interpretability],
+    ["Prediction Limit", c.latency],
+    ["Sensor/Data Noise", c.noise]
+  ];
+  document.getElementById('caseProfileGrid').innerHTML = profileFields.map(([k, v]) => `
+    <div class="profile-item"><label>${k}</label><span>${v}</span></div>
+  `).join('');
+
+  selectedTask = null;
+  selectedAlgo = null;
+  document.getElementById('btnTaskClass').className = '';
+  document.getElementById('btnTaskReg').className = '';
+  renderAlgoCards();
+  renderSampleScatter(c);
+  document.getElementById('stage1Output').innerHTML = '';
+  document.getElementById('stage2InjectedArea').style.display = 'none';
+  document.getElementById('stage2Feedback').innerHTML = '';
+}
+
+// Explicit Checking Rules Engine (7 Aspects)
+function evaluateRules(c, algoName, chosenTask) {
+  const rules = [];
+
+  // 1. Task Type
+  const taskMatch = chosenTask === c.task;
+  const algoSupportsTask = (algoName === 'Linear Regression' && c.task === 'Regression') ||
+                           (algoName !== 'Linear Regression' && c.task === 'Classification');
+  rules.push({
+    aspect: "1. Task Type",
+    needed: c.task,
+    choice: `${chosenTask || 'None'} / ${algoName}`,
+    pass: taskMatch && algoSupportsTask,
+    reason: (taskMatch && algoSupportsTask)
+      ? `${algoName} directly models ${c.task.toLowerCase()} targets.`
+      : `Mismatch: Case requires ${c.task}, whereas ${algoName} is configured for ${algoName === 'Linear Regression' ? 'Regression' : 'Classification'}.`
+  });
+
+  // 2. Data Size Scalability
+  let sizePass = true, sizeReason = `${algoName} scales smoothly to ${c.records.toLocaleString()} (${c.sizeCat}) records.`;
+  if (c.sizeCat === 'Large' && (algoName === 'KNN' || algoName === 'SVM')) {
+    sizePass = false;
+    sizeReason = algoName === 'KNN'
+      ? `KNN requires O(N·d) distance scans across ${c.records.toLocaleString()} records at prediction time.`
+      : `Kernel SVM suffers O(N²–N³) training complexity on ${c.records.toLocaleString()} records.`;
+  }
+  rules.push({ aspect: "2. Data Size", needed: `${c.records.toLocaleString()} (${c.sizeCat})`, choice: algoName, pass: sizePass, reason: sizeReason });
+
+  // 3. Feature Type Compatibility
+  let featPass = true, featReason = `${algoName} handles ${c.featureType} features effectively.`;
+  if (c.featureType === 'Text' && (algoName === 'KNN' || algoName === 'SVM' || algoName === 'Linear Regression')) {
+    featPass = false;
+    featReason = `High-dimensional sparse ${c.featureType} counts cause curse-of-dimensionality distance collapse in ${algoName}.`;
+  } else if (c.featureType === 'Mixed' && (algoName === 'KNN' || algoName === 'SVM' || algoName === 'Linear Regression')) {
+    featPass = false;
+    featReason = `Raw Mixed categorical/numeric attributes distort Euclidean/linear geometry without tree-based splitting.`;
+  }
+  rules.push({ aspect: "3. Feature Type", needed: c.featureType, choice: algoName, pass: featPass, reason: featReason });
+
+  // 4. Linearity vs Non-Linearity
+  let linPass = true, linReason = `${algoName} captures ${c.linearity.toLowerCase()} patterns.`;
+  if (c.linearity === 'Non-Linear' && (algoName === 'Linear Regression' || algoName === 'Naive Bayes') && c.featureType !== 'Text') {
+    if (algoName === 'Linear Regression') {
+      linPass = false;
+      linReason = `Plain Linear Regression imposes a hyperplane and underfits strongly non-linear relationships without polynomial terms.`;
+    }
+  }
+  rules.push({ aspect: "4. Linearity", needed: c.linearity, choice: algoName, pass: linPass, reason: linReason });
+
+  // 5. Interpretability Requirement
+  let interpPass = true, interpReason = `Meets ${c.interpretability.toLowerCase()} interpretability requirement.`;
+  if (c.interpretability === 'High' && ['Random Forest', 'SVM', 'KNN'].includes(algoName)) {
+    interpPass = false;
+    interpReason = `${algoName} is a black-box ensemble/kernel/instance model and fails strict white-box auditability.`;
+  }
+  rules.push({ aspect: "5. Interpretability", needed: `${c.interpretability} Transparency`, choice: algoName, pass: interpPass, reason: interpReason });
+
+  // 6. Prediction Latency Limit
+  let speedPass = true, speedReason = `Meets ${c.latency} inference requirement.`;
+  if (c.latency.startsWith('Strict') && algoName === 'KNN') {
+    speedPass = false;
+    speedReason = `Lazy KNN distance computation violates strict <5 ms real-time latency.`;
+  }
+  rules.push({ aspect: "6. Prediction Speed", needed: c.latency, choice: algoName, pass: speedPass, reason: speedReason });
+
+  // 7. Noise & Imbalance Robustness
+  let noisePass = true, noiseReason = `Handles ${c.noise.toLowerCase()} noise / ${c.balance} profile.`;
+  if (c.noise === 'High' && (algoName === 'Decision Tree' || algoName === 'KNN')) {
+    noisePass = false;
+    noiseReason = algoName === 'Decision Tree'
+      ? `Single unpruned Decision Trees have high variance and overfit heavy sensor noise.`
+      : `Noisy features corrupt local Euclidean neighborhoods in KNN.`;
+  }
+  rules.push({ aspect: "7. Noise & Balance", needed: `${c.noise} Noise / ${c.balance}`, choice: algoName, pass: noisePass, reason: noiseReason });
+
+  return rules;
+}
+
+function evaluateStage1() {
+  if (!selectedTask || !selectedAlgo) {
+    alert("Please complete Step 1 (Task Type) and Step 2 (Algorithm) first.");
+    return;
+  }
+  const c = filteredCases[currentIdx];
+  const rules = evaluateRules(c, selectedAlgo, selectedTask);
+  const allPass = rules.every(r => r.pass);
+  const isOptimalOrAcceptable = selectedTask === c.task && (selectedAlgo === c.bestAlgo || c.acceptableAlgos.includes(selectedAlgo));
+  const verdictRight = allPass && isOptimalOrAcceptable;
+
+  if (verdictRight && !s1Completed.has(c.id)) {
+    s1Completed.add(c.id);
+    s1Points += 10;
+    updateScoreboard();
+  }
+
+  document.getElementById('svgStage1State').textContent = verdictRight ? 'Stage 1 Passed ✓' : 'Needs Review ✗';
+
+  const tableRows = rules.map(r => `
+    <tr>
+      <td><strong>${r.aspect}</strong></td>
+      <td>${r.needed}</td>
+      <td>${r.choice}</td>
+      <td class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'PASS ✓' : 'FAIL ✗'}</td>
+      <td>${r.reason}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('stage1Output').innerHTML = `
+    <div class="verdict-banner ${verdictRight ? 'right' : 'wrong'}">
+      ${verdictRight
+        ? `✅ RIGHT MODEL — ${selectedAlgo} satisfies all data & operational constraints for this case!`
+        : `❌ WRONG MODEL — ${selectedAlgo} violates one or more case constraints below.`}
+    </div>
+    <table>
+      <thead>
+        <tr><th>Aspect</th><th>Case Needed</th><th>Your Choice</th><th>Verdict</th><th>Rule Explanation</th></tr>
+      </thead>
+      <tbody>${tableRows}</tbody>
+    </table>
+  `;
+}
+
+function showExpertAnswer() {
+  const c = filteredCases[currentIdx];
+  const accList = c.acceptableAlgos.length ? c.acceptableAlgos.join(', ') : 'None (strict domain/task constraints)';
+  document.getElementById('stage1Output').innerHTML += `
+    <div class="expert-box">
+      <strong>🎓 Expert Reference Answer:</strong><br/>
+      • <strong>Best Algorithm:</strong> ${c.bestAlgo} (${c.task})<br/>
+      • <strong>Other Acceptable Alternatives:</strong> ${accList}<br/>
+      • <strong>Engineering Rationale:</strong> ${c.expertReason}
+    </div>
+  `;
+}
+
+function injectTrainingResult() {
+  const c = filteredCases[currentIdx];
+  document.getElementById('svgStage2State').textContent = 'Result Injected ⚡';
+  const area = document.getElementById('stage2InjectedArea');
+  area.style.display = 'block';
+  document.getElementById('stage2Feedback').innerHTML = '';
+
+  const panel = document.getElementById('computedMetricsPanel');
+
+  if (c.task === 'Classification') {
+    const { tp, fn, fp, tn } = c.stage2.cm;
+    const total = tp + fn + fp + tn;
+    const acc = ((tp + tn) / total) * 100;
+    const prec = (tp / (tp + fp)) * 100;
+    const rec = (tp / (tp + fn)) * 100;
+    const f1 = (2 * prec * rec) / (prec + rec);
+    const gap = c.stage2.trainAcc - acc;
+
+    panel.innerHTML = `
+      <div class="grid-2">
+        <div>
+          <h4 style="color:var(--primary); margin-bottom:0.4rem;">Simulated Test Confusion Matrix (N = ${total})</h4>
+          <table class="cm-table">
+            <thead>
+              <tr><th></th><th>Predicted Positive</th><th>Predicted Negative</th></tr>
+            </thead>
+            <tbody>
+              <tr><th>Actual Positive</th><td style="background:rgba(34,197,94,0.12)"><strong>TP = ${tp}</strong></td><td style="background:rgba(239,68,68,0.12)"><strong>FN = ${fn}</strong></td></tr>
+              <tr><th>Actual Negative</th><td style="background:rgba(245,158,11,0.12)"><strong>FP = ${fp}</strong></td><td style="background:rgba(56,189,248,0.12)"><strong>TN = ${tn}</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h4 style="color:var(--primary); margin-bottom:0.4rem;">Dynamically Computed Performance Metrics</h4>
+          <div class="metrics-row">
+            <div class="metric-card"><label>Train Accuracy</label><strong>${c.stage2.trainAcc.toFixed(1)}%</strong></div>
+            <div class="metric-card"><label>Test Accuracy</label><strong>${acc.toFixed(2)}%</strong></div>
+            <div class="metric-card"><label>Train–Test Gap</label><strong style="color:${gap > 10 ? 'var(--danger)' : 'var(--primary)'}">${gap.toFixed(2)}%</strong></div>
+            <div class="metric-card"><label>Precision</label><strong>${prec.toFixed(2)}%</strong></div>
+            <div class="metric-card"><label>Recall</label><strong style="color:${rec < 50 ? 'var(--danger)' : 'var(--primary)'}">${rec.toFixed(2)}%</strong></div>
+            <div class="metric-card"><label>F1-Score</label><strong>${f1.toFixed(2)}%</strong></div>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    const { n, sumAbs, sumSq, ssTot } = c.stage2.reg;
+    const mae = sumAbs / n;
+    const rmse = Math.sqrt(sumSq / n);
+    const r2 = 1 - (sumSq / ssTot);
+    const gap = c.stage2.trainR2 - r2;
+
+    panel.innerHTML = `
+      <h4 style="color:var(--primary); margin-bottom:0.4rem;">Raw Test Residual Sums (N = ${n}) & Dynamically Computed Regression Metrics</h4>
+      <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.5rem;">Raw Sums: Σ|yᵢ − ŷᵢ| = ${sumAbs} | SS_res = Σ(yᵢ − ŷᵢ)² = ${sumSq} | SS_tot = ${ssTot}</p>
+      <div class="metrics-row">
+        <div class="metric-card"><label>Train R²</label><strong>${c.stage2.trainR2.toFixed(3)}</strong></div>
+        <div class="metric-card"><label>Test R²</label><strong>${r2.toFixed(4)}</strong></div>
+        <div class="metric-card"><label>R² Gap</label><strong style="color:${Math.abs(gap) > 0.15 ? 'var(--danger)' : 'var(--primary)'}">${gap.toFixed(4)}</strong></div>
+        <div class="metric-card"><label>Test MAE</label><strong>${mae.toFixed(3)}</strong></div>
+        <div class="metric-card"><label>Test RMSE</label><strong>${rmse.toFixed(3)}</strong></div>
+      </div>
+    `;
+  }
+}
+
+function evaluateStage2() {
+  const c = filteredCases[currentIdx];
+  const prob = document.getElementById('diagProblemSelect').value;
+  const fix = document.getElementById('diagFixSelect').value;
+  const met = document.getElementById('diagMetricSelect').value;
+
+  if (!prob || !fix || !met) {
+    alert("Please select the Problem Type, Recommended Fix, and Primary Evaluation Metric.");
+    return;
+  }
+
+  const probOk = prob === c.problemType;
+  const fixOk = fix === c.fix;
+  const metOk = met === c.bestMetric;
+  const allOk = probOk && fixOk && metOk;
+
+  if (allOk && !s2Completed.has(c.id)) {
+    s2Completed.add(c.id);
+    s2Points += 10;
+    updateScoreboard();
+  }
+
+  document.getElementById('svgStage2State').textContent = allOk ? 'Diagnosed ✓' : 'Review Fix ✗';
+
+  document.getElementById('stage2Feedback').innerHTML = `
+    <div class="verdict-banner ${allOk ? 'right' : 'wrong'}">
+      ${allOk
+        ? `✅ ACCURATE DIAGNOSIS — You correctly identified ${c.problemType}, the engineering fix, and the target metric!`
+        : `⚠️ PARTIAL / INCORRECT DIAGNOSIS — Review the detailed diagnostic breakdown below.`}
+    </div>
+    <table>
+      <thead><tr><th>Diagnostic Step</th><th>Your Selection</th><th>Expert Answer</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>1. Problem Type</td><td>${prob}</td><td>${c.problemType}</td><td class="${probOk ? 'pass' : 'fail'}">${probOk ? 'PASS ✓' : 'FAIL ✗'}</td></tr>
+        <tr><td>2. Recommended Fix</td><td>${fix}</td><td>${c.fix}</td><td class="${fixOk ? 'pass' : 'fail'}">${fixOk ? 'PASS ✓' : 'FAIL ✗'}</td></tr>
+        <tr><td>3. Primary Metric</td><td>${met}</td><td>${c.bestMetric}</td><td class="${metOk ? 'pass' : 'fail'}">${metOk ? 'PASS ✓' : 'FAIL ✗'}</td></tr>
+      </tbody>
+    </table>
+    <div class="expert-box">
+      <strong>🔍 Plain-English Simulator Explanation:</strong> ${c.stage2.explain}
+    </div>
+  `;
+}
+
+function updateScoreboard() {
+  const doneCount = new Set([...s1Completed, ...s2Completed]).size;
+  const totalPts = s1Points + s2Points;
+  const maxPts = CASES.length * 20;
+  document.getElementById('scoreCompleted').textContent = `${doneCount} / ${CASES.length}`;
+  document.getElementById('scoreS1').textContent = s1Points;
+  document.getElementById('scoreS2').textContent = s2Points;
+  document.getElementById('scorePct').textContent = `${Math.round((totalPts / maxPts) * 100)}%`;
+}
+
+function renderCaseBankTable() {
+  const tbody = document.querySelector('#caseBankTable tbody');
+  tbody.innerHTML = CASES.map((c, idx) => `
+    <tr style="cursor:pointer;" onclick="loadCaseFromBank(${c.id})">
+      <td><strong>#${c.id}</strong></td>
+      <td><strong>${c.title}</strong><br/><span class="badge ${c.domain === 'EE' ? 'ee' : ''}">${c.domain === 'EE' ? 'Electrical Eng.' : 'General'}</span></td>
+      <td>${c.task}</td>
+      <td>${c.records.toLocaleString()} / ${c.features}</td>
+      <td>${c.featureType}</td>
+      <td>${c.balance} / ${c.linearity}</td>
+      <td>${c.interpretability} / ${c.latency}</td>
+      <td><strong style="color:var(--success)">${c.bestAlgo}</strong></td>
+      <td>${c.problemType}</td>
+    </tr>
+  `).join('');
+}
+
+function loadCaseFromBank(caseId) {
+  document.getElementById('domainFilter').value = 'ALL';
+  filteredCases = [...CASES];
+  populateSelector();
+  currentIdx = CASES.findIndex(c => c.id === caseId);
+  renderCurrentCase();
+  document.querySelectorAll('.tab-btn')[0].click();
+}
+
+// Initialize
+populateSelector();
+renderCurrentCase();
+renderCaseBankTable();
+</script>
+</body>
+</html>
